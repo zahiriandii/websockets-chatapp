@@ -5,6 +5,8 @@
 </head>
 <body>
 <input id="username" placeholder="Your name">
+<input id="password" placeholder="Password" type="password">
+<Button id="login" onclick="login()">Log In</Button>
 <button onclick="connect()">Join</button>
 <div id="messages"></div>
 <input id="msg" placeholder="Message">
@@ -12,13 +14,36 @@
 
 <script>
     let client;
+    let token = null;
+    async function login ()
+    {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
 
+        const res = await fetch ('/api/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username, password })
+        })
+
+        if (!res.ok)
+        {
+            console.error('Unable to login');
+            return;
+        }
+
+        const data = await res.json();
+        token = data.token;
+        console.log(data.token);
+
+        connect();
+    }
     function connect() {
         const name = document.getElementById('username').value;
         client = new StompJs.Client({
             brokerURL: 'ws://localhost:8080/ws',
             connectHeaders: {
-                Authorization: 'token-' + name
+                Authorization: 'Bearer ' + token
             },
             heartbeatIncoming: 10000,
             heartbeatOutgoing: 10000,
