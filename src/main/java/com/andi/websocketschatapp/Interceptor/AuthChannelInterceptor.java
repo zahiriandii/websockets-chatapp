@@ -2,6 +2,7 @@ package com.andi.websocketschatapp.Interceptor;
 
 import com.andi.websocketschatapp.Repository.RoomRepository;
 import com.andi.websocketschatapp.Repository.UserRepository;
+import com.andi.websocketschatapp.Service.JWTservice.JwtService;
 import com.andi.websocketschatapp.Service.RoomService;
 import com.andi.websocketschatapp.Service.TokenService;
 import org.jspecify.annotations.Nullable;
@@ -21,12 +22,14 @@ public class AuthChannelInterceptor implements ChannelInterceptor
 {
     private final TokenService tokenService;
     private final RoomRepository roomRepository;
+    private final JwtService jwtService;
     //private final RoomService roomService;
 
-    public AuthChannelInterceptor(TokenService tokenService, RoomRepository roomRepository) {
+    public AuthChannelInterceptor(TokenService tokenService, RoomRepository roomRepository, JwtService jwtService) {
         this.tokenService = tokenService;
         //this.roomService = roomService;
         this.roomRepository = roomRepository;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -36,8 +39,9 @@ public class AuthChannelInterceptor implements ChannelInterceptor
         //Authentication Branch
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand()))
         {
-            String token = accessor.getFirstNativeHeader("Authorization");
-            String username = tokenService.validateAndGetToken(token);
+            String header = accessor.getFirstNativeHeader("Authorization");
+            String token = (header != null && header.startsWith("Bearer ")) ? header.substring(7) : null;
+            String username = jwtService.validateAndGetUsername(token);
             if (username==null)
             {
                 throw new MessageDeliveryException("Invalid token");
