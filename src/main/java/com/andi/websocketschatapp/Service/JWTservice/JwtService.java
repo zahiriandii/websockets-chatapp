@@ -28,10 +28,11 @@ public class JwtService
 
     public String generateToken (String username)
     {
+        Instant now = Instant.now();
         return Jwts.builder()
                 .subject(username)
                 .issuedAt(Date.from(Instant.now()))
-                .expiration(Date.from(Instant.ofEpochSecond(System.currentTimeMillis() + EXPIRATION_TIME)))
+                .expiration(Date.from(now.plusMillis(EXPIRATION_TIME)))
                 .signWith(key)
                 .compact();
     }
