@@ -39,7 +39,7 @@ public class SecurityConfig
                         .requestMatchers("/api/**").permitAll()
                         .requestMatchers("/","/index.html","/ws/**").permitAll()
                         .anyRequest().authenticated())
-                ;
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
